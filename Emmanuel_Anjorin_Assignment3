@@ -1,0 +1,40 @@
+import phonenumbers
+from phonenumbers import carrier, geocoder
+
+def get_number_details(phone_number):
+    try:
+        # To parse the number (must include the country code, e.g., +234...)
+        parsed_number = phonenumbers.parse(phone_number)
+        
+        # To check if the number is actually valid
+        if not phonenumbers.is_valid_number(parsed_number):
+            return "Invalid phone number. Please include the country code."
+
+        # Now we get the Service Provider (Carrier)
+        service_provider = carrier.name_for_number(parsed_number, "en")
+        
+        # Get the Location (Region/Country)
+        location = geocoder.description_for_number(parsed_number, "en")
+
+        return {
+            "Number": phone_number,
+            "Valid": True,
+            "Carrier": service_provider if service_provider else "Unknown Carrier",
+            "Location": location if location else "Unknown Location"
+        }
+
+    except Exception as e:
+        return f"Error: {e}"
+
+# Example
+if __name__ == "__main__":
+    num = input("Enter phone number with country code (e.g., +234...): ")
+    details = get_number_details(num)
+    
+    if isinstance(details, dict):
+        print("\n--- Number Details ---")
+        for key, value in details.items():
+            print(f"{key}: {value}")
+    else:
+        print(details)
+
